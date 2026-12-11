@@ -1,7 +1,7 @@
 import { LAMPORTS_PER_SOL, runBot, type BuyInput } from './vendor/makefun-bot.ts';
 
-const STAKE_LAMPORTS = LAMPORTS_PER_SOL / 50n; // 0.02 SOL
-const MIN_BUY_LAMPORTS = LAMPORTS_PER_SOL / 400n; // 0.0025 SOL
+const STAKE_LAMPORTS = LAMPORTS_PER_SOL / 100n; // 0.01 SOL
+const MIN_BUY_LAMPORTS = LAMPORTS_PER_SOL / 500n; // 0.002 SOL
 const MAX_SLIPPAGE_BPS = 500; // 5% slippage
 
 /** Coins created and not yet decided. */
@@ -25,23 +25,24 @@ await runBot({
         continue;
       }
       
-      // Strategy: Very selective, small buys
       const cap = state.maxBuyLamports(e.mint);
       if (cap < MIN_BUY_LAMPORTS) continue;
       
       candidates.delete(e.mint);
       
+      const amount = cap < STAKE_LAMPORTS ? cap : STAKE_LAMPORTS;
+
       // Check constraints
-      if (orders.length >= caps.max_orders_per_batch || slots <= 0 || free < STAKE_LAMPORTS + tx) continue;
+      if (orders.length >= caps.max_orders_per_batch || slots <= 0 || free < amount + tx) continue;
       
       orders.push({ 
         side: 'buy', 
         mint: e.mint, 
-        quote_lamports: STAKE_LAMPORTS, 
+        quote_lamports: amount, 
         max_slippage_bps: MAX_SLIPPAGE_BPS 
       });
       
-      free -= STAKE_LAMPORTS + tx;
+      free -= amount + tx;
       slots -= 1;
     }
     return orders;
