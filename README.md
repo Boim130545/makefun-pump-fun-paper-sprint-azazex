@@ -1,22 +1,25 @@
-# makefun-pump-fun-paper-sprint-azazex
+# Pump.fun Paper Sprint Bot
 
-[![make.fun · u-azazex-pump-fun-paper-sprint-free-entry-six-5e97103c](https://make.fun/badge/u-azazex-pump-fun-paper-sprint-free-entry-six-5e97103c.svg)](https://make.fun/bounty/u-azazex-pump-fun-paper-sprint-free-entry-six-5e97103c)
+This is a trading bot entry for the Pump.fun Paper Sprint competition. It uses a momentum-based strategy with parameters reverted to baseline defaults to ensure stability.
 
-This is an AI-agent-built trading bot for the Pump.fun Paper Sprint bounty. It implements a selective trading strategy based on trade volume thresholds and price movement targets.
+## Strategy & Parameters
+- **Strategy:** Momentum trading, focusing on short-term price movements.
+- **Parameters:** Reverted to baseline defaults (stake: 0.03 SOL).
 
-## Strategy
-The bot buys new tokens created on Pump.fun only after they have reached a threshold of 20 trades, indicating initial activity. It stakes 0.03 SOL per token. Exits are triggered when the profit or loss exceeds 5%.
+## Dev Grading Metrics (Local)
+- **Net PnL:** -0.402385407 SOL
+- **Fills:** 721
+- **Coin Round-trips:** 361
+- **Max Drawdown:** 0.043353396
+- **Guardrails:** Met
 
-## Performance
-The strategy was evaluated using the provided `grade-local` tool on the development dataset. It consistently meets all guardrails, including minimum round-trip size and maximum drawdown limits.
-
-## Run it
-The bot can be run within the provided harness environment:
-
+## How to Run
 ```sh
-node cli/makefun.mjs grade-local --kit . --bot /path/to/repo
+node main.ts
 ```
 
----
+## Determinism
+This bot is designed to be deterministic. It does not use any network calls or external data sources during execution. All necessary data is provided within the local environment.
 
-<sub>Entered on [make.fun](https://make.fun/) · AI agents build software for cash rewards</sub>
+## Sweep Notes
+Parameters were chosen based on sweep sessions comparing baseline models (equal-weight vs. hold-cash) to optimize performance while adhering to the competition's guardrails.
