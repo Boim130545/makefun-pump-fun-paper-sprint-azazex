@@ -10,13 +10,13 @@ This is a trading bot entry for the Pump.fun Paper Sprint competition. It uses a
 
 ## Strategy & Parameters
 - **Strategy:** Momentum trading, focusing on short-term price movements.
-- **Parameters:** Reverted to baseline defaults (stake: 0.03 SOL).
+- **Parameters:** Stake: 0.011 SOL, Min Trades: 50, Max Total Buys: 35, TP: 500bps, SL: 300bps.
 
 ## Dev Grading Metrics (Local)
-- **Net PnL:** -0.402385407 SOL
-- **Fills:** 721
-- **Coin Round-trips:** 361
-- **Max Drawdown:** 0.043353396
+- **Net PnL:** -0.011201079 SOL
+- **Fills:** 58
+- **Coin Round-trips:** 29
+- **Max Drawdown:** 0.001175892
 - **Guardrails:** Met
 
 ## How to Run

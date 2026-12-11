@@ -1,11 +1,16 @@
 import { LAMPORTS_PER_SOL, runBot, type OrderInput } from './vendor/makefun-bot.ts';
 
-const STAKE_LAMPORTS = LAMPORTS_PER_SOL / 33n; // 0.03 SOL
+const STAKE_LAMPORTS = 11000000n;
+const MIN_TRADES = 50;
+const MAX_TOTAL_BUYS = 35;
+const TP_BPS = 500;
+const SL_BPS = 300;
 const MIN_BUY_LAMPORTS = LAMPORTS_PER_SOL / 100n; // 0.01 SOL
 const MAX_SLIPPAGE_BPS = 200; // 2% slippage
 
 /** Coins created and not yet decided. */
 const candidates = new Set<string>();
+let totalBuysGlobal = 0;
 
 await runBot({
   onBatch(state, batch) {
@@ -23,8 +28,8 @@ await runBot({
         const currentValue = (pos.token_amount * curve.virtual_quote_reserves) / curve.virtual_token_reserves;
         const profit = currentValue - pos.cost_lamports;
         
-        // Sell if profit > 5% or loss > 5%
-        if (profit > pos.cost_lamports / 20n || profit < -(pos.cost_lamports / 20n)) {
+        // Sell if profit > TP% or loss > SL%
+        if (profit > (pos.cost_lamports * BigInt(TP_BPS)) / 10000n || profit < -(pos.cost_lamports * BigInt(SL_BPS)) / 10000n) {
             orders.push({
                 side: 'sell',
                 mint: mint,
@@ -41,19 +46,21 @@ await runBot({
       if (!candidates.has(e.mint)) continue;
       
       const curve = state.curves.get(e.mint);
-      if (curve === undefined || curve.complete || curve.trades < 20) {
+      if (curve === undefined || curve.complete || curve.trades < MIN_TRADES) {
         continue;
       }
       
       const cap = state.maxBuyLamports(e.mint);
       if (cap < MIN_BUY_LAMPORTS) continue;
-      
-      candidates.delete(e.mint);
+
+      if (totalBuysGlobal >= MAX_TOTAL_BUYS) continue;
       
       const amount = cap < STAKE_LAMPORTS ? cap : STAKE_LAMPORTS;
 
       // Check constraints
       if (orders.length >= caps.max_orders_per_batch || slots <= 0 || free < amount + tx) continue;
+      
+      candidates.delete(e.mint);
       
       orders.push({ 
         side: 'buy', 
@@ -62,6 +69,8 @@ await runBot({
         max_slippage_bps: MAX_SLIPPAGE_BPS 
       });
       
+      totalBuysGlobal++;
+
       free -= amount + tx;
       slots -= 1;
     }
