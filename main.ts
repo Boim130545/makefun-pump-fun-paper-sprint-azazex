@@ -1,6 +1,6 @@
 import { LAMPORTS_PER_SOL, runBot, type OrderInput } from './vendor/makefun-bot.ts';
 
-const STAKE_LAMPORTS = LAMPORTS_PER_SOL / 100n; // 0.01 SOL
+const STAKE_LAMPORTS = LAMPORTS_PER_SOL / 200n; // 0.005 SOL
 const MIN_BUY_LAMPORTS = LAMPORTS_PER_SOL / 500n; // 0.002 SOL
 const MAX_SLIPPAGE_BPS = 500; // 5% slippage
 
