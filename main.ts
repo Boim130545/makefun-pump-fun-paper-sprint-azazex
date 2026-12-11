@@ -1,4 +1,4 @@
-import { LAMPORTS_PER_SOL, runBot, type BuyInput } from './vendor/makefun-bot.ts';
+import { LAMPORTS_PER_SOL, runBot, type OrderInput } from './vendor/makefun-bot.ts';
 
 const STAKE_LAMPORTS = LAMPORTS_PER_SOL / 100n; // 0.01 SOL
 const MIN_BUY_LAMPORTS = LAMPORTS_PER_SOL / 500n; // 0.002 SOL
@@ -13,8 +13,35 @@ await runBot({
     const tx = state.txFeeLamports();
     let free = state.freeCashLamports();
     let slots = caps.max_open_positions - state.committedPositionCount();
-    const orders: BuyInput[] = [];
+    const orders: OrderInput[] = [];
     
+    // Sell logic
+    for (const [mint, pos] of state.positions) {
+        const curve = state.curves.get(mint);
+        if (!curve) continue;
+        
+        // Simple sell logic: 
+        // Current value estimation (approximate)
+        // pos.token_amount is the amount of tokens we hold
+        // The value in SOL is approx: token_amount * price
+        // Price = virtual_quote_reserves / virtual_token_reserves
+        
+        const currentValue = (pos.token_amount * curve.virtual_quote_reserves) / curve.virtual_token_reserves;
+        const profit = currentValue - pos.cost_lamports;
+        
+        // Sell if profit > 10% or loss > 5%
+        if (profit > pos.cost_lamports / 10n || profit < -(pos.cost_lamports / 20n)) {
+            orders.push({
+                side: 'sell',
+                mint: mint,
+                token_amount: pos.token_amount,
+                max_slippage_bps: MAX_SLIPPAGE_BPS
+            });
+            slots += 1;
+        }
+    }
+
+    // Buy logic
     for (const e of batch.events) {
       if (e.event === 'CreateEvent') candidates.add(e.mint);
       if (!candidates.has(e.mint)) continue;
