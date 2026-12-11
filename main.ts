@@ -1,7 +1,7 @@
 import { LAMPORTS_PER_SOL, runBot, type OrderInput } from './vendor/makefun-bot.ts';
 
-const STAKE_LAMPORTS = (LAMPORTS_PER_SOL * 15n) / 1000n; // 0.015 SOL
-const MIN_BUY_LAMPORTS = LAMPORTS_PER_SOL / 2000n; // 0.0005 SOL
+const STAKE_LAMPORTS = LAMPORTS_PER_SOL / 100n; // 0.01 SOL
+const MIN_BUY_LAMPORTS = LAMPORTS_PER_SOL / 500n; // 0.002 SOL
 const MAX_SLIPPAGE_BPS = 500; // 5% slippage
 
 /** Coins created and not yet decided. */
@@ -20,17 +20,11 @@ await runBot({
         const curve = state.curves.get(mint);
         if (!curve) continue;
         
-        // Simple sell logic: 
-        // Current value estimation (approximate)
-        // pos.token_amount is the amount of tokens we hold
-        // The value in SOL is approx: token_amount * price
-        // Price = virtual_quote_reserves / virtual_token_reserves
-        
         const currentValue = (pos.token_amount * curve.virtual_quote_reserves) / curve.virtual_token_reserves;
         const profit = currentValue - pos.cost_lamports;
         
-        // Sell if profit > 15% or loss > 5%
-        if (profit > (pos.cost_lamports * 15n) / 100n || profit < -(pos.cost_lamports / 20n)) {
+        // Sell if profit > 5% or loss > 5%
+        if (profit > pos.cost_lamports / 20n || profit < -(pos.cost_lamports / 20n)) {
             orders.push({
                 side: 'sell',
                 mint: mint,
