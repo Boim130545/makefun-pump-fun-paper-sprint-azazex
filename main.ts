@@ -29,8 +29,8 @@ await runBot({
         const currentValue = (pos.token_amount * curve.virtual_quote_reserves) / curve.virtual_token_reserves;
         const profit = currentValue - pos.cost_lamports;
         
-        // Sell if profit > 10% or loss > 5%
-        if (profit > pos.cost_lamports / 10n || profit < -(pos.cost_lamports / 20n)) {
+        // Sell if profit > 5% or loss > 5%
+        if (profit > pos.cost_lamports / 20n || profit < -(pos.cost_lamports / 20n)) {
             orders.push({
                 side: 'sell',
                 mint: mint,
